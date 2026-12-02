@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Découvre ton animal totem</title>
+<style>
+  :root { font-family: system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: linear-gradient(135deg, #1e1b4b, #2e1065, #020617);
+    color: #e2e8f0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .card {
+    max-width: 560px; width: 100%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 24px; padding: 32px 24px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 28px; margin: 8px 0 4px;
+    background: linear-gradient(90deg, #fcd34d, #f9a8d4);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  h2 { font-size: 22px; margin: 16px 0 20px; }
+  .big { font-size: 72px; margin: 12px 0; }
+  p.sub { color: #94a3b8; margin-bottom: 24px; }
+  button {
+    display: block; width: 100%; text-align: left;
+    margin: 10px 0; padding: 16px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: #e2e8f0;
+    font-size: 16px; cursor: pointer; transition: all .15s;
+  }
+  button:hover { background: rgba(251,191,36,.2); transform: translateX(4px); }
+  .btn-main {
+    background: #fbbf24; color: #1e1b4b; font-weight: 700;
+    text-align: center; font-size: 17px; padding: 16px;
+    border: none; box-shadow: 0 8px 24px rgba(251,191,36,.3);
+  }
+  .btn-main:hover { background: #f59e0b; transform: none; }
+  .progress { height: 8px; border-radius: 99px; background: rgba(255,255,255,.1); margin-bottom: 20px; overflow: hidden; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #fbbf24, #f472b6); transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+  .trait { color: #fde68a; font-weight: 600; margin-bottom: 12px; }
+  .desc { color: #cbd5e1; line-height: 1.6; margin-bottom: 24px; }
+  .letter { color: #fcd34d; font-weight: 700; margin-right: 8px; }
+  .label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: rgba(252,211,77,.7); }
+</style>
+</head>
+<body>
+<main class="card" id="app"></main>
+<script>
+const ANIMALS = {
+  loup: { nom: "Le Loup", emoji: "🐺", trait: "L'esprit de meute et d'instinct", desc: "Loyal, intuitif et indépendant, tu avances avec ton instinct tout en gardant le lien avec ceux qui comptent. Tu sens les choses avant de les comprendre." },
+  hibou: { nom: "Le Hibou", emoji: "🦉", trait: "La sagesse et la vision nocturne", desc: "Observateur et réfléchi, tu vois ce que les autres manquent. Tu prends tes décisions dans le calme, avec une lucidité qui impressionne." },
+  renard: { nom: "Le Renard", emoji: "🦊", trait: "La ruse et l'adaptabilité", desc: "Malin et débrouillard, tu trouves toujours une sortie. Ton humour et ta rapidité d'esprit font de toi quelqu'un qu'on ne peut ni coincer ni ennuyer." },
+  ours: { nom: "L'Ours", emoji: "🐻", trait: "La force et la protection", desc: "Solide et rassurant, tu es le roc des gens que tu aimes. Puissant quand il le faut, tu sais aussi te retirer pour te ressourcer." },
+  aigle: { nom: "L'Aigle", emoji: "🦅", trait: "L'ambition et le grand large", desc: "Tu vises haut et tu refuses les chemins tout tracés. Ta vision à long terme et ton audace te portent là où les autres n'osent pas regarder." },
+  tortue: { nom: "La Tortue", emoji: "🐢", trait: "La patience et la sérénité", desc: "Rien ne t'affole vraiment. Tu avances à ton rythme, mais tu finis toujours par arriver, plus serein et plus solide que quiconque." },
+  dauphin: { nom: "Le Dauphin", emoji: "🐬", trait: "La joie et le lien social", desc: "Sociable, joueur et empathique, tu es l'énergie positive du groupe. Tu communiques avec facilité et tu remontes facilement à la surface." },
+  papillon: { nom: "Le Papillon", emoji: "🦋", trait: "La transformation et la légèreté", desc: "Tu te réinventes sans cesse et tu traverses les épreuves avec grâce. Créatif et libre, tu apportes de la couleur partout où tu passes." },
+  serpent: { nom: "Le Serpent", emoji: "🐍", trait: "Le mystère et la régénération", desc: "Intense et magnétique, tu mues quand la situation l'exige. Les gens te trouvent fascinant et un peu imprévisible, et tu aimes ça." },
+  lion: { nom: "Le Lion", emoji: "🦁", trait: "Le courage et le rayonnement", desc: "Naturellement meneur, tu assumes tes choix et tu inspires confiance. Ta générosité et ta force de caractère attirent naturellement les autres." },
+};
+
+const QUESTIONS = [
+  { q: "Une soirée idéale, c'est :", r: [
+    ["Entouré de mes amis, ambiance garantie", ["dauphin",2,"lion",1]],
+    ["Un bon bouquin au calme", ["hibou",2,"tortue",1]],
+    ["Une petite soirée en tête-à-tête ou à trois", ["loup",2,"serpent",1]],
+    ["Une sortie improvisée, on verra sur place", ["renard",2,"papillon",1]] ] },
+  { q: "Face à un gros problème, ta première réaction :", r: [
+    ["J'analyse tout à froid avant d'agir", ["hibou",2,"serpent",1]],
+    ["J'affronte direct, ça finira bien par céder", ["ours",2,"lion",2]],
+    ["Je contourne le problème, il y a toujours une faille", ["renard",2,"papillon",1]],
+    ["Je demande conseil à mon cercle de confiance", ["loup",2,"dauphin",1]] ] },
+  { q: "Ce que les gens remarquent chez toi en premier :", r: [
+    ["Mon énergie et ma confiance", ["lion",2,"aigle",1]],
+    ["Mon calme et ma profondeur", ["tortue",2,"hibou",1]],
+    ["Mon esprit vif et mon humour", ["renard",2,"dauphin",1]],
+    ["Mon côté mystérieux", ["serpent",2,"loup",1]] ] },
+  { q: "Ton milieu idéal :", r: [
+    ["Les sommets, la vue, l'air libre", ["aigle",2,"lion",1]],
+    ["La forêt profonde et dense", ["loup",2,"ours",1]],
+    ["L'eau, la mer, le mouvement", ["dauphin",2,"serpent",1]],
+    ["Mon nid douillet, à l'abri", ["tortue",2,"hibou",1]] ] },
+  { q: "Ton rapport au changement :", r: [
+    ["J'adore, je me réinvente en permanence", ["papillon",2,"renard",1]],
+    ["Je change, mais lentement et de mon plein gré", ["serpent",2,"tortue",1]],
+    ["Je m'adapte si le groupe en a besoin", ["dauphin",2,"loup",1]],
+    ["Je préfère la stabilité, mes habitudes me portent", ["ours",2,"tortue",1]] ] },
+  { q: "Dans un groupe, tu es plutôt :", r: [
+    ["Celui ou celle qui prend les décisions", ["lion",2,"aigle",1]],
+    ["L'observateur qui voit tout", ["hibou",2,"loup",1]],
+    ["Celui ou celle qui détend l'atmosphère", ["dauphin",2,"papillon",1]],
+    ["Le stratège discret qui a toujours un plan", ["renard",2,"serpent",1]] ] },
+  { q: "Ton défaut le plus honnête :", r: [
+    ["Trop orgueilleux, j'en fais parfois trop", ["lion",2,"aigle",1]],
+    ["Tête de mule, je crois savoir mieux que les autres", ["ours",2,"tortue",1]],
+    ["Insaisissable, je garde tout pour moi", ["serpent",2,"loup",1]],
+    ["Je m'éparpille, difficile de finir ce que je commence", ["papillon",2,"renard",1]] ] },
+  { q: "Ton rêve le plus sincère :", r: [
+    ["Voyager sans limite, tout voir, tout vivre", ["aigle",2,"papillon",1]],
+    ["Une vie stable, entouré de ceux que j'aime", ["ours",2,"loup",1]],
+    ["Comprendre le monde et les gens en profondeur", ["hibou",2,"serpent",1]],
+    ["Réussir par mes propres moyens, en asticotant les codes", ["renard",2,"lion",1]] ] },
+  { q: "Ton moment préféré de la journée :", r: [
+    ["L'aube, quand tout le monde dort encore", ["aigle",2,"loup",1]],
+    ["La nuit, c'est là que je suis vraiment moi", ["hibou",2,"serpent",1]],
+    ["Le plein après-midi, l'énergie à son max", ["dauphin",2,"lion",1]],
+    ["Le crépuscule, la douceur de fin de journée", ["tortue",2,"papillon",1]] ] },
+  { q: "On te confie une mission difficile. Tu réponds :", r: [
+    ["« Pas de souci, laisse-moi faire. »", ["lion",2,"ours",1]],
+    ["« Donne-moi le temps de bien étudier ça. »", ["hibou",2,"tortue",1]],
+    ["« D'accord, mais à ma manière. »", ["loup",2,"serpent",1]],
+    ["« On va s'amuser avec ça ! »", ["renard",2,"dauphin",1]] ] },
+];
+
+const TOTAL = QUESTIONS.length;
+let step = 0, scores = {};
+const app = document.getElementById("app");
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+function renderIntro() {
+  app.innerHTML = `
+    <div class="big">🐾</div>
+    <h1>Découvre ton animal totem</h1>
+    <p class="sub">Réponds à ${TOTAL} questions avec le plus d'honnêteté possible.<br>À la fin, ton animal totem se révèlera...</p>
+    <button class="btn-main" onclick="start()">Commencer le rituel ✨</button>`;
+}
+
+function start() { step = 0; scores = {}; renderQuestion(); }
+
+function renderQuestion() {
+  const q = QUESTIONS[step];
+  const pct = Math.round((step / TOTAL) * 100);
+  app.innerHTML = `
+    <div class="meta"><span>Question ${step + 1} / ${TOTAL}</span><span>${pct} %</span></div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <h2>${esc(q.q)}</h2>
+    ${q.r.map(([txt], i) =>
+      `<button onclick="answer(${i})"><span class="letter">${String.fromCharCode(65 + i)}.</span>${esc(txt)}</button>`
+    ).join("")}`;
+}
+
+function answer(i) {
+  const effect = QUESTIONS[step].r[i][1];
+  for (let k = 0; k < effect.length; k += 2) {
+    scores[effect[k]] = (scores[effect[k]] || 0) + effect[k + 1];
+  }
+  step++;
+  if (step < TOTAL) renderQuestion(); else renderResult();
+}
+
+function renderResult() {
+  let best = "loup", max = -1;
+  for (const a in scores) if (scores[a] > max) { max = scores[a]; best = a; }
+  const r = ANIMALS[best];
+  app.innerHTML = `
+    <div class="big">${r.emoji}</div>
+    <p class="label">Ton animal totem est</p>
+    <h1>${r.nom}</h1>
+    <p class="trait">${r.trait}</p>
+    <p class="desc">${r.desc}</p>
+    <button class="btn-main" onclick="start()">Rejouer 🔁</button>
+    <p class="sub" style="margin-top:20px;font-size:13px">Partage ce fichier à tes amis pour découvrir leur totem 🐾</p>`;
+}
+
+renderIntro();
+</script>
+</body>
+</html>
